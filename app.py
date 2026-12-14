@@ -7,7 +7,7 @@ from flask import Flask, jsonify, render_template, request
 
 
 load_dotenv(Path(__file__).with_name(".env"))
-app = Flask(__name__)
+app = Flask(__name__, static_folder="public/static", static_url_path="/static")
 api_key = os.getenv("API_KEY")
 
 
