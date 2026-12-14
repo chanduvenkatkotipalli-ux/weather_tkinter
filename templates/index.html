@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: #17334a;
+      font-family: Georgia, "Times New Roman", serif;
+      background: linear-gradient(#11395555, #11395555), url("/static/weather.jpg") center / cover fixed;
+    }
+    main {
+      width: min(100%, 440px);
+      padding: 32px;
+      border: 1px solid #ffffffa8;
+      border-radius: 20px;
+      background: #ffffffdf;
+      box-shadow: 0 18px 50px #09283b55;
+      backdrop-filter: blur(8px);
+    }
+    h1 { margin: 0 0 8px; text-align: center; color: #14577a; }
+    .intro { margin: 0 0 24px; text-align: center; color: #526977; }
+    label { display: block; margin-bottom: 8px; font-weight: bold; }
+    .search { display: flex; gap: 8px; }
+    input, button { min-height: 46px; border-radius: 9px; font: inherit; }
+    input { min-width: 0; flex: 1; padding: 0 12px; border: 1px solid #9bb1bd; }
+    button { padding: 0 16px; border: 0; color: white; background: #17688c; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #message { min-height: 24px; margin: 16px 0 0; color: #a12e2e; }
+    #results { margin-top: 16px; padding: 16px; border-radius: 12px; background: #edf6fa; }
+    #results[hidden] { display: none; }
+    dl { display: grid; grid-template-columns: 1fr auto; gap: 9px 16px; margin: 0; }
+    dt { color: #526977; }
+    dd { margin: 0; text-align: right; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Weather App</h1>
+    <p class="intro">Get current weather for any city.</p>
+    <form id="search-form">
+      <label for="city">Enter city name</label>
+      <div class="search">
+        <input id="city" name="city" autocomplete="off" required>
+        <button id="submit" type="submit">Get weather</button>
+      </div>
+    </form>
+    <p id="message" role="status" aria-live="polite"></p>
+    <section id="results" aria-label="Weather results" hidden>
+      <dl>
+        <dt>City</dt><dd id="result-city"></dd>
+        <dt>Weather</dt><dd id="result-description"></dd>
+        <dt>Temperature</dt><dd id="result-temperature"></dd>
+        <dt>Feels like</dt><dd id="result-feels"></dd>
+        <dt>Minimum</dt><dd id="result-minimum"></dd>
+        <dt>Maximum</dt><dd id="result-maximum"></dd>
+        <dt>Pressure</dt><dd id="result-pressure"></dd>
+        <dt>Humidity</dt><dd id="result-humidity"></dd>
+      </dl>
+    </section>
+  </main>
+  <script>
+    const form = document.getElementById("search-form");
+    const input = document.getElementById("city");
+    const button = document.getElementById("submit");
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const city = input.value.trim();
+      if (!city) return;
+
+      button.disabled = true;
+      message.textContent = "Loading weather…";
+      results.hidden = true;
+      try {
+        const response = await fetch(`/api/weather?city=${encodeURIComponent(city)}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Unable to get weather.");
+
+        document.getElementById("result-city").textContent = `${data.city}, ${data.country}`;
+        document.getElementById("result-description").textContent = data.description;
+        document.getElementById("result-temperature").textContent = `${data.temperature}°C`;
+        document.getElementById("result-feels").textContent = `${data.feels_like}°C`;
+        document.getElementById("result-minimum").textContent = `${data.minimum}°C`;
+        document.getElementById("result-maximum").textContent = `${data.maximum}°C`;
+        document.getElementById("result-pressure").textContent = `${data.pressure} hPa`;
+        document.getElementById("result-humidity").textContent = `${data.humidity}%`;
+        message.textContent = "";
+        results.hidden = false;
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
